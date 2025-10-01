@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout (title, content)">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${title != null ? title + ' - Food Ordering System' : 'Food Ordering System'}">Food Ordering System</title>
-    
+
     <!-- Bootstrap CSS -->
     <link href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <!-- Custom CSS -->
@@ -21,12 +21,12 @@
         .priority-high { color: #ffc107; font-weight: bold; }
         .priority-medium { color: #17a2b8; }
         .priority-low { color: #6c757d; }
-        
+
         .status-open { color: #28a745; }
         .status-in-progress { color: #ffc107; }
         .status-resolved { color: #17a2b8; }
         .status-closed { color: #6c757d; }
-        
+
         .stats-card {
             border-left: 4px solid #007bff;
             transition: transform 0.2s;
@@ -35,7 +35,7 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
-        
+
         .footer {
             background-color: #f8f9fa;
             padding: 20px 0;
@@ -84,7 +84,7 @@
         </div>
         
         <!-- Page Content -->
-        <div th:fragment="content">
+        <div th:replace="${content}">
             <!-- Content will be replaced by specific pages -->
         </div>
     </div>
