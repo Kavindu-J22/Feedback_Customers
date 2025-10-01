@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Order Details - Food Ordering System</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="row mb-4">
+            <div class="col">
+                <h1 class="display-4">📋 Order Details</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/orders">Orders</a></li>
+                        <li class="breadcrumb-item active" th:text="${order.orderNumber}">Order Number</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Order Information -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Order Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Order Number:</strong></td>
+                                        <td th:text="${order.orderNumber}">ORD-001</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Food Item:</strong></td>
+                                        <td th:text="${order.foodItem}">Food Item</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Quantity:</strong></td>
+                                        <td th:text="${order.quantity}">1</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Unit Price:</strong></td>
+                                        <td th:text="'$' + ${order.price}">$0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total Amount:</strong></td>
+                                        <td><strong class="text-success" th:text="'$' + ${order.totalAmount}">$0.00</strong></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td><strong>Status:</strong></td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${order.status == T(com.foodordering.entity.OrderStatus).DELIVERED ? 'bg-success' : 
+                                                                  order.status == T(com.foodordering.entity.OrderStatus).CANCELLED ? 'bg-danger' : 
+                                                                  order.status == T(com.foodordering.entity.OrderStatus).PREPARING ? 'bg-warning' : 'bg-info'}"
+                                                  th:text="${order.status.displayName}">Status</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Order Date:</strong></td>
+                                        <td th:text="${#temporals.format(order.orderDate, 'MMM dd, yyyy HH:mm')}">Date</td>
+                                    </tr>
+                                    <tr th:if="${order.specialInstructions != null and !order.specialInstructions.empty}">
+                                        <td><strong>Special Instructions:</strong></td>
+                                        <td th:text="${order.specialInstructions}">Instructions</td>
+                                    </tr>
+                                    <tr th:if="${order.deliveryAddress != null and !order.deliveryAddress.empty}">
+                                        <td><strong>Delivery Address:</strong></td>
+                                        <td th:text="${order.deliveryAddress}">Address</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Information -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Customer Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td th:text="${order.customer.name}">Customer Name</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td th:text="${order.customer.email}">email@example.com</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td th:text="${order.customer.phone}">Phone</td>
+                            </tr>
+                            <tr th:if="${order.customer.address != null and !order.customer.address.empty}">
+                                <td><strong>Address:</strong></td>
+                                <td th:text="${order.customer.address}">Address</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/tickets/create(orderId=${order.id})}" class="btn btn-primary">
+                                🎫 Create Support Ticket
+                            </a>
+                            <a href="/orders" class="btn btn-outline-secondary">
+                                ← Back to Orders
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tickets -->
+        <div class="row mt-4" th:if="${order.tickets != null and !order.tickets.empty}">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Related Support Tickets</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket ID</th>
+                                        <th>Title</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="ticket : ${order.tickets}">
+                                        <td th:text="${ticket.id}">#1</td>
+                                        <td th:text="${ticket.title}">Ticket Title</td>
+                                        <td>
+                                            <span class="badge" th:classappend="${ticket.priority.cssClass}" th:text="${ticket.priority.displayName}">Priority</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" th:classappend="${ticket.status.cssClass}" th:text="${ticket.status.displayName}">Status</span>
+                                        </td>
+                                        <td th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy')}">Date</td>
+                                        <td>
+                                            <a th:href="@{/tickets/{id}(id=${ticket.id})}" class="btn btn-sm btn-outline-primary">View</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

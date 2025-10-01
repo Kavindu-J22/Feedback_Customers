@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Select Order - Food Ordering System</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="row mb-4">
+            <div class="col">
+                <h1 class="display-4">📋 Select Order</h1>
+                <p class="lead">Choose an order to create a support ticket</p>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" action="/orders/select" class="row g-3">
+                    <div class="col-md-8">
+                        <label for="search" class="form-label">Search Orders</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               th:value="${search}" placeholder="Search by order number, food item, or customer name...">
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary me-2">🔍 Search</button>
+                        <a href="/orders/select" class="btn btn-outline-secondary">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Orders Selection -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Available Orders</h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${orders != null and !orders.empty}">
+                    <div class="row">
+                        <div th:each="order : ${orders}" class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 border-primary">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">
+                                        <strong th:text="${order.orderNumber}">ORD-001</strong>
+                                        <span class="badge float-end" 
+                                              th:classappend="${order.status == T(com.foodordering.entity.OrderStatus).DELIVERED ? 'bg-success' : 
+                                                              order.status == T(com.foodordering.entity.OrderStatus).CANCELLED ? 'bg-danger' : 
+                                                              order.status == T(com.foodordering.entity.OrderStatus).PREPARING ? 'bg-warning' : 'bg-info'}"
+                                              th:text="${order.status.displayName}">Status</span>
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <strong>Customer:</strong>
+                                        <br>
+                                        <span th:text="${order.customer.name}">Customer Name</span>
+                                        <br>
+                                        <small class="text-muted" th:text="${order.customer.email}">email@example.com</small>
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        <strong>Food Item:</strong>
+                                        <br>
+                                        <span th:text="${order.foodItem}">Food Item</span>
+                                    </div>
+                                    
+                                    <div class="mb-2">
+                                        <strong>Quantity:</strong> <span th:text="${order.quantity}">1</span>
+                                        <br>
+                                        <strong>Total:</strong> <span class="text-success" th:text="'$' + ${order.totalAmount}">$0.00</span>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <strong>Order Date:</strong>
+                                        <br>
+                                        <small th:text="${#temporals.format(order.orderDate, 'MMM dd, yyyy HH:mm')}">Date</small>
+                                    </div>
+                                    
+                                    <div th:if="${order.specialInstructions != null and !order.specialInstructions.empty}" class="mb-2">
+                                        <strong>Special Instructions:</strong>
+                                        <br>
+                                        <small class="text-muted" th:text="${order.specialInstructions}">Instructions</small>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-grid gap-2">
+                                        <a th:href="@{/tickets/create(orderId=${order.id})}" class="btn btn-primary">
+                                            🎫 Create Ticket for This Order
+                                        </a>
+                                        <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-outline-secondary btn-sm">
+                                            👁️ View Order Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${orders == null or orders.empty}" class="text-center py-5">
+                    <div class="text-muted">
+                        <h4>📦 No Orders Found</h4>
+                        <p>No orders match your search criteria.</p>
+                        <a href="/orders/select" class="btn btn-primary">View All Orders</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="card-title">💡 How to Create a Ticket</h5>
+                <ol>
+                    <li>Find the order you want to create a ticket for using the search above</li>
+                    <li>Click "Create Ticket for This Order" on the relevant order card</li>
+                    <li>Fill in the ticket details including title, description, priority, and category</li>
+                    <li>Submit the ticket to get support for your order</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

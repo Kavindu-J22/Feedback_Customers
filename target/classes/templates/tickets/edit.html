@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: html}">
+<head>
+    <title>Edit Ticket - Food Ordering System</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="row mb-4">
+            <div class="col">
+                <h1 class="display-4">✏️ Edit Ticket</h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/tickets">Tickets</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="'#' + ${ticket.id}">Ticket ID</a></li>
+                        <li class="breadcrumb-item active">Edit</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="alert alert-info" role="alert">
+            <strong>Note:</strong> You can only edit tickets that are in "Open" status. Once a ticket is in progress or resolved, only replies can be added.
+        </div>
+
+        <form th:action="@{/tickets/{id}/edit(id=${ticket.id})}" th:object="${ticket}" method="post">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Edit Ticket Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Title -->
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="title" th:field="*{title}" 
+                                       placeholder="Brief description of the issue" required>
+                                <div th:if="${#fields.hasErrors('title')}" class="text-danger">
+                                    <small th:errors="*{title}">Title error</small>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="description" th:field="*{description}" rows="5" 
+                                          placeholder="Detailed description of the issue or request" required></textarea>
+                                <div th:if="${#fields.hasErrors('description')}" class="text-danger">
+                                    <small th:errors="*{description}">Description error</small>
+                                </div>
+                            </div>
+
+                            <!-- Priority and Category Row -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="priority" th:field="*{priority}" required>
+                                            <option value="">Select Priority</option>
+                                            <option th:each="priorityOption : ${priorities}" 
+                                                    th:value="${priorityOption}" 
+                                                    th:text="${priorityOption.displayName}"
+                                                    th:selected="${priorityOption == ticket.priority}">Priority</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('priority')}" class="text-danger">
+                                            <small th:errors="*{priority}">Priority error</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="category" th:field="*{category.id}" required>
+                                            <option value="">Select Category</option>
+                                            <option th:each="categoryOption : ${categories}" 
+                                                    th:value="${categoryOption.id}" 
+                                                    th:text="${categoryOption.name}"
+                                                    th:selected="${categoryOption.id == ticket.category.id}">Category</option>
+                                        </select>
+                                        <div th:if="${#fields.hasErrors('category')}" class="text-danger">
+                                            <small th:errors="*{category}">Category error</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Read-only fields -->
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Related Order</label>
+                                        <input type="text" class="form-control" readonly 
+                                               th:value="${ticket.order.orderNumber + ' - ' + ticket.order.foodItem}">
+                                        <small class="text-muted">Order cannot be changed after ticket creation</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Customer</label>
+                                        <input type="text" class="form-control" readonly 
+                                               th:value="${ticket.customer.name + ' (' + ticket.customer.email + ')'}">
+                                        <small class="text-muted">Customer cannot be changed after ticket creation</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-md-4">
+                    <!-- Current Status -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">Current Status</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center">
+                                <span class="badge fs-6" th:classappend="${ticket.status.cssClass}" th:text="${ticket.status.displayName}">Status</span>
+                                <p class="mt-2 mb-0">
+                                    <small class="text-muted">
+                                        Created: <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Priority Guide -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6 class="mb-0">Priority Guide</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <span class="badge badge-dark">Critical</span> - System down, major issues
+                            </div>
+                            <div class="mb-2">
+                                <span class="badge badge-danger">Urgent</span> - Immediate attention needed
+                            </div>
+                            <div class="mb-2">
+                                <span class="badge badge-warning">High</span> - Important but not urgent
+                            </div>
+                            <div class="mb-2">
+                                <span class="badge badge-info">Medium</span> - Standard priority
+                            </div>
+                            <div class="mb-2">
+                                <span class="badge badge-secondary">Low</span> - Can wait
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Actions</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    💾 Update Ticket
+                                </button>
+                                <a th:href="@{/tickets/{id}(id=${ticket.id})}" class="btn btn-outline-secondary">
+                                    ← Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
